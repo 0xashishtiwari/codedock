@@ -1,6 +1,7 @@
 export const SANDBOX_QUEUE_NAME = "sandbox";
 export const TEST_JOB_NAME = "test";
 export const SANDBOX_COMMAND_JOB_NAME = "sandbox.command";
+export const SANDBOX_FILE_JOB_NAME = "sandbox.files";
 
 export const SANDBOX_JOB_NAMES = {
   create: "sandbox.create",
@@ -15,6 +16,7 @@ export type SandboxJobName =
 export type SandboxQueueJobName =
   | typeof TEST_JOB_NAME
   | typeof SANDBOX_COMMAND_JOB_NAME
+  | typeof SANDBOX_FILE_JOB_NAME
   | SandboxJobName;
 
 // Keep these payload types in sync with apps/api/src/queues/sandbox.queue.ts.
@@ -34,10 +36,68 @@ export interface SandboxCommandJobData {
   commandId: string;
 }
 
+export type SandboxFileJobData =
+  | { sandboxId: string; operation: "list"; path: string }
+  | { sandboxId: string; operation: "read"; path: string }
+  | {
+      sandboxId: string;
+      operation: "write";
+      path: string;
+      content: string;
+    }
+  | {
+      sandboxId: string;
+      operation: "create";
+      path: string;
+      entryType: "file" | "directory";
+    }
+  | { sandboxId: string; operation: "delete"; path: string }
+  | {
+      sandboxId: string;
+      operation: "upload";
+      path: string;
+      fileName: string;
+      contentBase64: string;
+    }
+  | { sandboxId: string; operation: "download"; path: string };
+
 export type SandboxQueueData =
   | TestJobData
   | SandboxJobData
-  | SandboxCommandJobData;
+  | SandboxCommandJobData
+  | SandboxFileJobData;
+
+export interface SandboxFileEntry {
+  name: string;
+  path: string;
+  type: "file" | "directory" | "symlink";
+  size: number;
+}
+
+export type SandboxFileJobResult =
+  | {
+      ok: true;
+      operation: "list";
+      entries: SandboxFileEntry[];
+    }
+  | { ok: true; operation: "read"; content: string }
+  | {
+      ok: true;
+      operation: "write" | "create" | "delete" | "upload";
+      path: string;
+    }
+  | {
+      ok: true;
+      operation: "download";
+      fileName: string;
+      contentBase64: string;
+    }
+  | {
+      ok: false;
+      operation: SandboxFileJobData["operation"];
+      code: string;
+      message: string;
+    };
 
 export interface TestJobResult {
   ok: boolean;

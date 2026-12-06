@@ -1,9 +1,10 @@
-import { Queue } from "bullmq";
+import { Queue, QueueEvents } from "bullmq";
 import { redis } from "../config/redis.js";
 
 export const SANDBOX_QUEUE_NAME = "sandbox";
 export const TEST_JOB_NAME = "test";
 export const SANDBOX_COMMAND_JOB_NAME = "sandbox.command";
+export const SANDBOX_FILE_JOB_NAME = "sandbox.files";
 
 export const SANDBOX_JOB_NAMES = {
   create: "sandbox.create",
@@ -18,6 +19,7 @@ export type SandboxJobName =
 export type SandboxQueueJobName =
   | typeof TEST_JOB_NAME
   | typeof SANDBOX_COMMAND_JOB_NAME
+  | typeof SANDBOX_FILE_JOB_NAME
   | SandboxJobName;
 
 export interface TestJobData {
@@ -37,10 +39,36 @@ export interface SandboxCommandJobData {
   commandId: string;
 }
 
+export type SandboxFileJobData =
+  | { sandboxId: string; operation: "list"; path: string }
+  | { sandboxId: string; operation: "read"; path: string }
+  | {
+      sandboxId: string;
+      operation: "write";
+      path: string;
+      content: string;
+    }
+  | {
+      sandboxId: string;
+      operation: "create";
+      path: string;
+      entryType: "file" | "directory";
+    }
+  | { sandboxId: string; operation: "delete"; path: string }
+  | {
+      sandboxId: string;
+      operation: "upload";
+      path: string;
+      fileName: string;
+      contentBase64: string;
+    }
+  | { sandboxId: string; operation: "download"; path: string };
+
 export type SandboxQueueData =
   | TestJobData
   | SandboxJobData
-  | SandboxCommandJobData;
+  | SandboxCommandJobData
+  | SandboxFileJobData;
 
 export interface TestJobResult {
   ok: boolean;
@@ -71,6 +99,13 @@ export const sandboxQueue = new Queue<
     },
   },
 });
+
+export const sandboxQueueEvents = new QueueEvents(SANDBOX_QUEUE_NAME, {
+  connection: redis,
+});
+
+export const enqueueSandboxFileJob = (data: SandboxFileJobData) =>
+  sandboxQueue.add(SANDBOX_FILE_JOB_NAME, data, { attempts: 1 });
 
 export const enqueueSandboxJob = async (
   name: SandboxJobName,
@@ -108,4 +143,8 @@ export const enqueueSandboxCommand = async (
 
 sandboxQueue.on("error", (error) => {
   console.error("[api] Sandbox queue error:", error);
+});
+
+sandboxQueueEvents.on("error", (error) => {
+  console.error("[api] Sandbox queue events error:", error);
 });
