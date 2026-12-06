@@ -1,3 +1,4 @@
+
 {
   "extends": "@repo/typescript-config/nextjs.json",
   "compilerOptions": {
@@ -6,7 +7,10 @@
         "name": "next"
       }
     ],
-    "strictNullChecks": true
+    "strictNullChecks": true,
+    "paths": {
+      "@/*": ["./*"]
+    }
   },
   "include": [
     "**/*.ts",

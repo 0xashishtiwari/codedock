@@ -1,0 +1,38 @@
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: codedock-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: codedock
+      POSTGRES_PASSWORD: codedock_dev_password
+      POSTGRES_DB: codedock
+    ports:
+      - "5433:5432"
+    volumes:
+      - codedock_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U codedock -d codedock"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: codedock-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes
+    ports:
+      - "6380:6379"
+    volumes:
+      - codedock_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  codedock_postgres_data:
+  codedock_redis_data:
