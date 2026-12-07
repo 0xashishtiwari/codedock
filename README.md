@@ -216,6 +216,7 @@ Manage files and directories within sandbox environments.
 - Read and write file contents
 - Upload and download files
 - Manage directory structures
+- Edit files from a VS Code-style explorer on the sandbox detail page
 
 ---
 
@@ -243,6 +244,21 @@ CodeDock exposes REST APIs for project and sandbox management.
 | POST | `/api/v1/sandboxes/:id/start` | Start a sandbox |
 | POST | `/api/v1/sandboxes/:id/stop` | Stop a sandbox |
 | DELETE | `/api/v1/sandboxes/:id` | Delete a sandbox |
+
+### Sandbox File APIs
+
+All paths are relative to the sandbox's `/workspace` directory.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/v1/sandboxes/:id/files?path=` | List files and folders |
+| GET | `/api/v1/sandboxes/:id/files/content?path=` | Read a file |
+| PUT | `/api/v1/sandboxes/:id/files/content` | Write a file |
+| POST | `/api/v1/sandboxes/:id/files` | Create a file or folder |
+| DELETE | `/api/v1/sandboxes/:id/files` | Delete a file or folder |
+| PATCH | `/api/v1/sandboxes/:id/files` | Rename a file or folder |
+| POST | `/api/v1/sandboxes/:id/files/upload?path=&name=` | Upload a file |
+| GET | `/api/v1/sandboxes/:id/files/download?path=` | Download a file |
 
 ### Command Execution APIs
 

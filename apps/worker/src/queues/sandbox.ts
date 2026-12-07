@@ -54,6 +54,12 @@ export type SandboxFileJobData =
   | { sandboxId: string; operation: "delete"; path: string }
   | {
       sandboxId: string;
+      operation: "rename";
+      path: string;
+      newPath: string;
+    }
+  | {
+      sandboxId: string;
       operation: "upload";
       path: string;
       fileName: string;
@@ -83,7 +89,7 @@ export type SandboxFileJobResult =
   | { ok: true; operation: "read"; content: string }
   | {
       ok: true;
-      operation: "write" | "create" | "delete" | "upload";
+      operation: "write" | "create" | "delete" | "rename" | "upload";
       path: string;
     }
   | {

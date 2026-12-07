@@ -57,12 +57,56 @@ export type SandboxFileJobData =
   | { sandboxId: string; operation: "delete"; path: string }
   | {
       sandboxId: string;
+      operation: "rename";
+      path: string;
+      newPath: string;
+    }
+  | {
+      sandboxId: string;
       operation: "upload";
       path: string;
       fileName: string;
       contentBase64: string;
     }
   | { sandboxId: string; operation: "download"; path: string };
+
+export type SandboxFileJobInput = SandboxFileJobData extends infer T
+  ? T extends { sandboxId: string }
+    ? Omit<T, "sandboxId">
+    : never
+  : never;
+
+export interface SandboxFileEntry {
+  name: string;
+  path: string;
+  type: "file" | "directory" | "symlink";
+  size: number;
+}
+
+export type SandboxFileJobResult =
+  | {
+      ok: true;
+      operation: "list";
+      entries: SandboxFileEntry[];
+    }
+  | { ok: true; operation: "read"; content: string }
+  | {
+      ok: true;
+      operation: "write" | "create" | "delete" | "rename" | "upload";
+      path: string;
+    }
+  | {
+      ok: true;
+      operation: "download";
+      fileName: string;
+      contentBase64: string;
+    }
+  | {
+      ok: false;
+      operation: SandboxFileJobData["operation"];
+      code: string;
+      message: string;
+    };
 
 export type SandboxQueueData =
   | TestJobData

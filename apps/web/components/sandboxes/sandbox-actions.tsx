@@ -13,16 +13,18 @@ type BusyAction = "start" | "stop" | "delete" | null;
 
 interface SandboxActionsProps {
   sandbox: Sandbox;
-  /** `compact` is for cards, `full` adds labels for the detail page. */
-  variant?: "compact" | "full";
+  /** `compact` is for cards, `toolbar` is for the full-screen IDE. */
+  variant?: "compact" | "full" | "toolbar";
   /** Where to go after a delete. Cards refresh in place by default. */
   redirectTo?: string;
+  hasUnsavedChanges?: boolean;
 }
 
 export function SandboxActions({
   sandbox,
   variant = "compact",
   redirectTo,
+  hasUnsavedChanges = false,
 }: SandboxActionsProps) {
   const router = useRouter();
   const [busy, setBusy] = React.useState<BusyAction>(null);
@@ -110,8 +112,8 @@ export function SandboxActions({
   return (
     <div
       className={
-        variant === "full"
-          ? "flex flex-wrap items-center gap-2"
+        variant === "full" || variant === "toolbar"
+          ? "flex items-center gap-1.5"
           : "flex flex-col items-end gap-1"
       }
     >
@@ -119,7 +121,7 @@ export function SandboxActions({
         <Button
           type="button"
           variant={variant === "full" ? "soft" : "ghost"}
-          size={variant === "full" ? "md" : "icon"}
+          size={variant === "full" ? "md" : variant === "toolbar" ? "sm" : "icon"}
           onClick={changeStatus}
           disabled={busy !== null}
           aria-label={`${statusLabel} ${sandbox.name}`}
@@ -128,18 +130,20 @@ export function SandboxActions({
           className={
             variant === "compact"
               ? "text-muted-foreground hover:text-foreground"
-              : undefined
+              : variant === "toolbar"
+                ? "h-7 px-2 text-xs text-neutral-300 hover:bg-white/5 hover:text-white"
+                : undefined
           }
         >
           <StatusIcon className="size-4" aria-hidden="true" />
-          {variant === "full" &&
+          {(variant === "full" || variant === "toolbar") &&
             (busy === statusAction ? statusBusyLabel : statusLabel)}
         </Button>
 
         <Button
           type="button"
           variant="ghost"
-          size={variant === "full" ? "md" : "icon"}
+          size={variant === "full" ? "md" : variant === "toolbar" ? "sm" : "icon"}
           onClick={() => {
             setDeleteError(null);
             setConfirmOpen(true);
@@ -147,10 +151,14 @@ export function SandboxActions({
           disabled={busy !== null}
           aria-label={`Delete ${sandbox.name}`}
           title={`Delete ${sandbox.name}`}
-          className="text-muted-foreground hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
+          className={
+            variant === "toolbar"
+              ? "h-7 px-2 text-xs text-neutral-400 hover:bg-white/5 hover:text-red-300"
+              : "text-muted-foreground hover:bg-red-500/10 hover:text-red-600 dark:hover:text-red-400"
+          }
         >
           <Trash2 className="size-4" aria-hidden="true" />
-          {variant === "full" && "Delete"}
+          {(variant === "full" || variant === "toolbar") && "Delete"}
         </Button>
       </div>
 
@@ -178,6 +186,8 @@ export function SandboxActions({
         onCancel={() => setConfirmOpen(false)}
       >
         This sandbox will be removed from the project. This cannot be undone.
+        {hasUnsavedChanges &&
+          " Your unsaved editor changes will also be lost."}
       </ConfirmDialog>
     </div>
   );

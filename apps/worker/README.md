@@ -18,7 +18,7 @@ POST /jobs/test               ──add──▶  test            ──▶  log
 
 - Queue name: `sandbox`
 - Job names: `sandbox.create`, `sandbox.start`, `sandbox.stop`,
-  `sandbox.delete`, `sandbox.command`, `test`
+  `sandbox.delete`, `sandbox.command`, `sandbox.files`, `test`
 - Interactive terminal WebSocket: port `4001` by default (`TERMINAL_PORT`)
 - Browser origins for WebSocket auth: `WEB_ORIGINS` (default `http://localhost:3000`)
 - Redis: `REDIS_URL`
@@ -112,6 +112,23 @@ curl -X POST http://localhost:4000/api/v1/sandboxes/<sandboxId>/commands/<comman
 ```
 
 Command output is combined stdout/stderr and capped at 1 MiB per command.
+
+Sandbox files are managed by `sandbox.files` jobs in the worker. The API
+provides authenticated endpoints to list, read, write, create, delete, upload,
+and download files relative to `/workspace`. Paths cannot escape that folder
+or traverse symbolic links. Browser editing is limited to 1 MB per file, and
+uploads/downloads are limited to 10 MB.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/sandboxes/:id/files?path=` | List a folder |
+| `GET` | `/api/v1/sandboxes/:id/files/content?path=` | Read a text file |
+| `PUT` | `/api/v1/sandboxes/:id/files/content` | Write a text file |
+| `POST` | `/api/v1/sandboxes/:id/files` | Create a file or folder |
+| `DELETE` | `/api/v1/sandboxes/:id/files` | Delete a file or folder |
+| `PATCH` | `/api/v1/sandboxes/:id/files` | Rename a file or folder |
+| `POST` | `/api/v1/sandboxes/:id/files/upload?path=&name=` | Upload a file |
+| `GET` | `/api/v1/sandboxes/:id/files/download?path=` | Download a file |
 
 The sandbox detail page also opens an interactive xterm.js shell over a
 WebSocket served by this worker. The browser requests a short-lived, single-use
